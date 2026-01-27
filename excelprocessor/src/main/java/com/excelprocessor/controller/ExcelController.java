@@ -124,18 +124,18 @@ public class ExcelController{
 	}
 
 	/**
-	 * Analyzes an ODS file to count formula occurrences and writes analysis to JSON file
-	 * @param file The ODS file to analyze
+	 * Analyzes an XLSX file to count formula occurrences and writes analysis to JSON file
+	 * @param file The XLSX file to analyze
 	 * @return Response containing analysis results and JSON file path
 	 */
-	@PostMapping(value = "/ods/analyze", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-	@Operation(summary = "Analyze ODS file", description = "Analyzes an ODS file to count formula occurrences and saves the analysis to a JSON file")
+	@PostMapping(value = "/excel/analyze", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	@Operation(summary = "Analyze XLSX file", description = "Analyzes an XLSX file to count formula occurrences and saves the analysis to a JSON file")
 	@ApiResponses(value = {
-			@ApiResponse(responseCode = "200", description = "ODS file analyzed successfully"),
+			@ApiResponse(responseCode = "200", description = "XLSX file analyzed successfully"),
 			@ApiResponse(responseCode = "400", description = "Invalid file or file processing error")
 	})
 	public ResponseEntity<Map<String, Object>> analyzeOdsFile(
-			@Parameter(description = "ODS file to analyze", required = true)
+			@Parameter(description = "XLSX file to analyze", required = true)
 			@RequestParam("file") MultipartFile file) {
 		logger.info("analyzeOdsFile method invoked for file: {}", file.getOriginalFilename());
 
@@ -146,12 +146,12 @@ public class ExcelController{
 						.body(Map.of("error", "File is empty"));
 			}
 
-			if (!file.getOriginalFilename().toLowerCase().endsWith(".ods")) {
+			if (!file.getOriginalFilename().toLowerCase().endsWith(".xlsx")) {
 				return ResponseEntity.badRequest()
-						.body(Map.of("error", "File must be an ODS file (.ods extension)"));
+						.body(Map.of("error", "File must be an XLSX file (.xlsx extension)"));
 			}
 
-			// Analyze the ODS file
+			// Analyze the XLSX file
 			Map<String, Object> analysisResult = odsAnalysisService.analyzeOdsFile(
 					file.getInputStream(), 
 					file.getOriginalFilename()
@@ -167,11 +167,11 @@ public class ExcelController{
 			return ResponseEntity.ok(analysisResult);
 
 		} catch (IOException e) {
-			logger.error("Error processing ODS file: {}", e.getMessage(), e);
+			logger.error("Error processing XLSX file: {}", e.getMessage(), e);
 			return ResponseEntity.badRequest()
-					.body(Map.of("error", "Failed to process ODS file: " + e.getMessage()));
+					.body(Map.of("error", "Failed to process XLSX file: " + e.getMessage()));
 		} catch (Exception e) {
-			logger.error("Unexpected error analyzing ODS file: {}", e.getMessage(), e);
+			logger.error("Unexpected error analyzing XLSX file: {}", e.getMessage(), e);
 			return ResponseEntity.badRequest()
 					.body(Map.of("error", "Unexpected error: " + e.getMessage()));
 		}
